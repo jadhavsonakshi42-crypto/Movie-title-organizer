@@ -1,0 +1,70 @@
+#include <stdio.h>
+#include <string.h>
+
+#define N 6
+#define MAX_TITLE 100
+
+struct Movie {
+    int id;
+    char title[MAX_TITLE];
+};
+
+/* Trim trailing newline if present */
+void trim_newline(char *s) {
+    size_t len = strlen(s);
+    if (len > 0 && s[len-1] == '\n') s[len-1] = '\0';
+}
+
+int main() {
+    struct Movie movies[N] = {
+        {101, "Inception"},
+        {102, "Interstellar"},
+        {103, "The Dark Knight"},
+        {104, "Avatar"},
+        {105, "Titanic"},
+        {106, "Joker"}
+    };
+
+    /* Sorting by title (alphabetical A->Z) using simple bubble sort */
+    for (int i = 0; i < N - 1; i++) {
+        for (int j = 0; j < N - i - 1; j++) {
+            if (strcmp(movies[j].title, movies[j+1].title) > 0) {
+                struct Movie tmp = movies[j];
+                movies[j] = movies[j+1];
+                movies[j+1] = tmp;
+            }
+        }
+    }
+
+    printf("\nMovies sorted by title (A -> Z):\n");
+    for (int i = 0; i < N; i++) {
+        printf("%d. ID: %d | Title: %s\n", i+1, movies[i].id, movies[i].title);
+    }
+
+    /* Search by title */
+    char query[MAX_TITLE];
+    printf("\nEnter a movie title to search (exact match, case-sensitive):\n");
+    fgets(query, MAX_TITLE, stdin);
+    trim_newline(query);
+
+    if (strlen(query) == 0) {
+        printf("No input detected. Exiting search.\n");
+        return 0;
+    }
+
+    int found = 0;
+    for (int i = 0; i < N; i++) {
+        if (strcmp(movies[i].title, query) == 0) {
+            printf("\nMovie found at position %d in the sorted list.\n", i+1);
+            printf("ID: %d | Title: %s\n", movies[i].id, movies[i].title);
+            found = 1;
+            break;
+        }
+    }
+
+    if (!found) {
+        printf("\nMovie titled \"%s\" not found in the directory.\n", query);
+    }
+
+    return 0;
+}
